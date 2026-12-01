@@ -1,0 +1,15 @@
+﻿gunicorn
+Flask
+pymongo
+python-dotenv
+requests
+tzdata
+streamlit
+pandas
+numpy
+plotly
+reportlab
+pydeck
+folium
+streamlit-folium
+streamlit-searchbox

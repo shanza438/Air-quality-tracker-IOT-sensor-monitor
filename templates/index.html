@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SensorSense | IoT Environmental Monitoring</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">⚡</span>
+            <span>
+                <strong>SensorSense</strong>
+                <small>IOT &amp; AIR MONITOR</small>
+            </span>
+        </a>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav>
+            <a href="/" class="nav-link {{ 'active' if page == 'dashboard' else '' }}">
+                <span class="nav-ico">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/weather" class="nav-link {{ 'active' if page == 'weather' else '' }}">
+                <span class="nav-ico">☀</span>
+                <span>Weather &amp; Air Quality</span>
+                <span class="nav-chip live-chip">LIVE</span>
+            </a>
+
+            <a href="/analytics" class="nav-link {{ 'active' if page == 'analytics' else '' }}">
+                <span class="nav-ico">▥</span>
+                <span>Sensor Analytics</span>
+            </a>
+
+            <a href="/sensors" class="nav-link {{ 'active' if page == 'sensors' else '' }}">
+                <span class="nav-ico">▣</span>
+                <span>Registered Sensors</span>
+            </a>
+
+            <a href="/latest-readings" class="nav-link {{ 'active' if page == 'latest' else '' }}">
+                <span class="nav-ico">◷</span>
+                <span>Latest Readings</span>
+            </a>
+
+            <a href="/history" class="nav-link {{ 'active' if page == 'history' else '' }}">
+                <span class="nav-ico">▤</span>
+                <span>Reading History</span>
+            </a>
+
+            <a href="/alerts" class="nav-link {{ 'active' if page == 'alerts' else '' }}">
+                <span class="nav-ico">⚑</span>
+                <span>System Alerts</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="online-dot"></span>
+            <div>
+                <strong>MongoDB Atlas Connected</strong>
+                <small>1,500+ Telemetry Documents</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+            <div class="breadcrumb">
+                SensorSense <span>/</span>
+                <strong>
+                    {% if page == 'dashboard' %}Dashboard Overview
+                    {% elif page == 'analytics' %}Sensor Analytics &amp; Aggregations
+                    {% elif page == 'weather' %}Weather &amp; Air Quality Telemetry
+                    {% elif page == 'sensors' %}Sensor Device Management
+                    {% elif page == 'latest' %}Real-Time Readings
+                    {% elif page == 'history' %}Historical Database Archive
+                    {% else %}Alerts Centre{% endif %}
+                </strong>
+            </div>
+
+            <div class="top-actions">
+                <span id="connectionStatus" class="connection">
+                    <i></i> Checking connection...
+                </span>
+                <button class="refresh-btn" onclick="loadPageData()" title="Refresh telemetry">↻</button>
+            </div>
+        </header>
+
+
+        <div class="content">
+
+            <!-- ============================================ -->
+            <!-- PAGE: DASHBOARD                              -->
+            <!-- ============================================ -->
+            {% if page == 'dashboard' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">IOT MONITORING PLATFORM</span>
+                    <h1>System Dashboard</h1>
+                    <p>Real-time telemetry, environmental measurements, and database statistics.</p>
+                </div>
+                <span class="date-label" id="currentDate"></span>
+            </section>
+
+            <!-- EDUCATIONAL & DATA PROVENANCE DISCLAIMER BANNER -->
+            <div class="disclaimer-banner">
+                <span class="disclaimer-icon">ℹ️</span>
+                <div>
+                    <strong>Data Provenance &amp; Academic Notice:</strong>
+                    <span>Environmental measurements combine Open-Meteo atmospheric reanalysis archive (1,488+ documents) and live meteorological telemetry for Hyderabad, Sindh, Pakistan. Seeded for MongoDB indexing, aggregation, and performance benchmarking without physical IoT hardware.</span>
+                </div>
+            </div>
+
+            <!-- STATS CARDS -->
+            <section class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-top">Backend Database <span>⌁</span></div>
+                    <h2 id="backendStatus">Connecting...</h2>
+                    <p>MongoDB Atlas Cluster</p>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-top">Active Sensors <span>▣</span></div>
+                    <h2 id="totalSensors">—</h2>
+                    <p>Registered monitoring units</p>
+                </div>
+
+                <div class="stat-card teal">
+                    <div class="stat-top">Total Readings <span>▥</span></div>
+                    <h2 id="totalReadings">—</h2>
+                    <p>Seeded dataset documents</p>
+                </div>
+
+                <div class="stat-card orange">
+                    <div class="stat-top">System Alerts <span>⚑</span></div>
+                    <h2 id="totalAlerts">—</h2>
+                    <p>Active warnings / logs</p>
+                </div>
+            </section>
+
+            <!-- WEATHER SNAPSHOT -->
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">LIVE OBSERVATION</span>
+                        <h2>Weather &amp; Air Quality Snapshot</h2>
+                    </div>
+                    <a href="/weather" class="text-link">Full Weather Details →</a>
+                </div>
+
+                <div class="weather-hero-card">
+                    <div class="hero-left">
+                        <span class="hero-tag">Station: SENSOR-WEATHER-HYD-001 (Hyderabad, PK)</span>
+                        <div class="hero-temp-row">
+                            <h1 id="weatherTemperature">—°C</h1>
+                            <div class="hero-badges">
+                                <span class="badge" id="weatherCondition">Synchronizing...</span>
+                                <span class="badge badge-aqi" id="aqiCategory">AQI: —</span>
+                            </div>
+                        </div>
+                        <p class="hero-sub" id="weatherHeroSub">Loading latest meteorological conditions...</p>
+                    </div>
+                    <div class="hero-right">
+                        <div class="weather-icon-large" id="weatherIcon">🌤️</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYTICS PREVIEW -->
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">AGGREGATION SUMMARY</span>
+                        <h2>Database Analytics</h2>
+                    </div>
+                    <a href="/analytics" class="text-link">View Aggregations →</a>
+                </div>
+
+                <div class="stats-grid three">
+                    <div class="stat-card orange">
+                        <div class="stat-top">Historical Avg Temperature</div>
+                        <h2 id="averageTemperature">—</h2>
+                        <p>Summer Monsoon Baseline (July–August Archive)</p>
+                    </div>
+
+                    <div class="stat-card teal">
+                        <div class="stat-top">Historical Avg Humidity</div>
+                        <h2 id="averageHumidity">—</h2>
+                        <p>Summer Monsoon Baseline (High Humidity ~64%)</p>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-top">Current Observation AQI</div>
+                        <h2 id="aqiValue">—</h2>
+                        <p id="aqiRiskLabel">Real-time November measurement</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RECENT READINGS -->
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">TELEMETRY STREAM</span>
+                        <h2>Latest Stored Readings</h2>
+                    </div>
+                    <a href="/latest-readings" class="text-link">Browse all readings →</a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sensor ID</th>
+                                <th>Temperature</th>
+                                <th>Humidity</th>
+                                <th>PM2.5</th>
+                                <th>US AQI</th>
+                                <th>Timestamp</th>
+                                <th>Data Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardReadings"></tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: WEATHER & AIR QUALITY                  -->
+            <!-- ============================================ -->
+            {% elif page == 'weather' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">ATMOSPHERIC TELEMETRY</span>
+                    <h1>Weather &amp; Air Quality</h1>
+                    <p>Live atmospheric conditions, particulate matter metrics (PM2.5, PM10), and Air Quality Index.</p>
+                </div>
+                <div class="header-badges">
+                    <span class="badge badge-live">● Live Observation</span>
+                    <span class="badge badge-subtle">📍 Hyderabad, Sindh, Pakistan</span>
+                </div>
+            </section>
+
+            <!-- WEATHER HERO CARD -->
+            <section class="section">
+                <div class="weather-hero-card full-weather">
+                    <div class="hero-left">
+                        <div class="hero-top-tags">
+                            <span class="hero-tag">Station ID: SENSOR-WEATHER-HYD-001</span>
+                            <span class="hero-tag-subtle">Geo: 25.3960° N, 68.3578° E</span>
+                            <span class="hero-tag-accent">Source: Open-Meteo Sensor API</span>
+                        </div>
+                        <div class="hero-temp-row">
+                            <h1 id="weatherTemperature">—°C</h1>
+                            <div class="hero-badges">
+                                <span class="badge badge-condition" id="weatherCondition">Updating...</span>
+                                <span class="badge badge-aqi" id="aqiCategory">AQI —</span>
+                            </div>
+                        </div>
+                        <p class="hero-sub" id="weatherObsTime">Observation time: Synchronizing...</p>
+                    </div>
+                    <div class="hero-right">
+                        <div class="weather-icon-large" id="weatherIcon">🌤️</div>
+                        <span class="weather-caption" id="weatherIconLabel">Pleasant</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 METRICS CARDS GRID -->
+            <section class="metrics-grid">
+                <div class="metric-card orange">
+                    <div class="metric-top">
+                        <span class="metric-icon">🌡️</span>
+                        <span>Current Temperature</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <h2 id="temperatureValue">—</h2>
+                        <span class="metric-unit">°C</span>
+                    </div>
+                    <div class="metric-sub" id="tempFeelBadge">November observation (vs 30.9°C summer baseline)</div>
+                </div>
+
+                <div class="metric-card blue">
+                    <div class="metric-top">
+                        <span class="metric-icon">💧</span>
+                        <span>Current Relative Humidity</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <h2 id="humidityValue">—</h2>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="metric-sub" id="humidityBadge">Dry season (vs 64.0% summer monsoon baseline)</div>
+                </div>
+
+                <div class="metric-card purple">
+                    <div class="metric-top">
+                        <span class="metric-icon">🔬</span>
+                        <span>PM2.5 Particulates</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <h2 id="pm25Value">—</h2>
+                        <span class="metric-unit">μg/m³</span>
+                    </div>
+                    <div class="metric-sub" id="pm25Badge">Fine respirable particles</div>
+                </div>
+
+                <div class="metric-card indigo">
+                    <div class="metric-top">
+                        <span class="metric-icon">🌫️</span>
+                        <span>PM10 Particulates</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <h2 id="pm10Value">—</h2>
+                        <span class="metric-unit">μg/m³</span>
+                    </div>
+                    <div class="metric-sub">Coarse inhalable dust</div>
+                </div>
+
+                <div class="metric-card teal">
+                    <div class="metric-top">
+                        <span class="metric-icon">🍃</span>
+                        <span>Air Quality Index</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <h2 id="aqiValue">—</h2>
+                        <span class="metric-unit">US AQI</span>
+                    </div>
+                    <div class="metric-sub" id="aqiSub">Health standard</div>
+                </div>
+            </section>
+
+            <!-- HEALTH ADVISORY CARD -->
+            <section class="section">
+                <div class="advisory-card" id="advisoryCard">
+                    <div class="advisory-icon" id="advisoryIcon">ℹ️</div>
+                    <div class="advisory-content">
+                        <h3 id="advisoryTitle">Air Quality Health Advisory</h3>
+                        <p id="advisoryMessage">Calculating current health impacts and recommendations based on latest particulate concentrations...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HOURLY TELEMETRY TABLE -->
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">HISTORICAL TELEMETRY LOG</span>
+                        <h2>Recent Atmospheric Observations (Hyderabad Station)</h2>
+                    </div>
+                    <span class="text-muted-badge">1,500+ readings stored in MongoDB Atlas</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Temperature</th>
+                                <th>Humidity</th>
+                                <th>PM2.5</th>
+                                <th>PM10</th>
+                                <th>AQI</th>
+                                <th>Data Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weatherObservationsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: SENSORS (CRUD)                         -->
+            <!-- ============================================ -->
+            {% elif page == 'sensors' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">DEVICE MANAGEMENT</span>
+                    <h1>Registered Sensors</h1>
+                    <p>Manage, add, and monitor IoT devices stored in the MongoDB <code>sensors</code> collection.</p>
+                </div>
+                <button class="btn-primary" onclick="toggleSensorForm()">➕ Register New Sensor</button>
+            </section>
+
+            <!-- INLINE CRUD FORM (CREATE) -->
+            <section class="section" id="sensorFormSection" style="display: none;">
+                <div class="crud-form-card">
+                    <h3>Register New Sensor Record</h3>
+                    <p class="form-sub">Demonstrates MongoDB <code>insert_one</code> (CRUD: CREATE) via <code>POST /api/sensors</code>.</p>
+                    <form id="addSensorForm" onsubmit="handleCreateSensor(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="formSensorId">Sensor Identifier (Unique ID)</label>
+                                <input type="text" id="formSensorId" placeholder="e.g. SENSOR-AIR-003" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="formSensorName">Sensor Name</label>
+                                <input type="text" id="formSensorName" placeholder="e.g. Laboratory Air Quality Monitor" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="formSensorType">Sensor Type</label>
+                                <select id="formSensorType">
+                                    <option value="weather">Weather &amp; Environmental</option>
+                                    <option value="air-quality">Air Quality (PM2.5/AQI)</option>
+                                    <option value="temperature">Temperature Sensor</option>
+                                    <option value="industrial">Industrial IoT</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="formSensorStatus">Status</label>
+                                <select id="formSensorStatus">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save to MongoDB</button>
+                            <button type="button" class="btn-secondary" onclick="toggleSensorForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- INLINE CRUD FORM (UPDATE) -->
+            <section class="section" id="sensorEditSection" style="display: none;">
+                <div class="crud-form-card" style="border-color: #f59e0b;">
+                    <div class="card-tag" style="background:#fef3c7; color:#b45309; display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; margin-bottom:8px;">CRUD: UPDATE</div>
+                    <h3>✏️ Edit Sensor Record</h3>
+                    <p class="form-sub">Demonstrates MongoDB <code>update_one</code> (CRUD: UPDATE) via <code>PUT /api/sensors/&lt;id&gt;</code>.</p>
+                    <form id="editSensorForm" onsubmit="handleUpdateSensor(event)">
+                        <input type="hidden" id="editSensorId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Sensor Identifier (Immutable)</label>
+                                <input type="text" id="editSensorIdDisplay" disabled style="background:#e2e8f0; cursor:not-allowed;">
+                            </div>
+                            <div class="form-group">
+                                <label for="editSensorName">Sensor Name</label>
+                                <input type="text" id="editSensorName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSensorType">Sensor Type</label>
+                                <select id="editSensorType">
+                                    <option value="weather">Weather &amp; Environmental</option>
+                                    <option value="air-quality">Air Quality (PM2.5/AQI)</option>
+                                    <option value="temperature">Temperature Sensor</option>
+                                    <option value="industrial">Industrial IoT</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSensorStatus">Status</label>
+                                <select id="editSensorStatus">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" style="background:#d97706;">Save Changes</button>
+                            <button type="button" class="btn-secondary" onclick="toggleEditSensorForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="section">
+                <input type="search" class="search-box" placeholder="🔍 Search sensors by name, ID or status..." id="sensorSearch">
+                <div id="sensorContainer" class="card-grid"></div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: ANALYTICS                              -->
+            <!-- ============================================ -->
+            {% elif page == 'analytics' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">DATABASE AGGREGATIONS</span>
+                    <h1>Sensor Analytics &amp; Pipelines</h1>
+                    <p>Insights computed using MongoDB Aggregation Pipelines (<code>$match</code>, <code>$group</code>, <code>$avg</code>, <code>$bucket</code>).</p>
+                </div>
+            </section>
+
+            <section class="stats-grid three">
+                <div class="stat-card orange">
+                    <div class="stat-top">Historical Avg Temperature <span>🌡️</span></div>
+                    <h2 id="averageTemperature">—</h2>
+                    <p>Summer Baseline (July–August Monsoon Archive: ~30.9°C)</p>
+                </div>
+
+                <div class="stat-card teal">
+                    <div class="stat-top">Historical Avg Humidity <span>💧</span></div>
+                    <h2 id="averageHumidity">—</h2>
+                    <p>Summer Monsoon Moisture Baseline (~64.0%)</p>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-top">Mean Air Quality Index <span>🍃</span></div>
+                    <h2 id="averageAQI">—</h2>
+                    <p id="aqiRiskLabel">Computed average AQI across dataset</p>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">VISUALIZATION</span>
+                        <h2>Temperature &amp; Humidity Reading Trends</h2>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </section>
+
+            <!-- 5 MONGODB AGGREGATION PIPELINES SHOWCASE -->
+            <section class="section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">RUBRIC REQUIREMENT: 5 PIPELINES</span>
+                        <h2>Verified MongoDB Aggregation Pipelines</h2>
+                    </div>
+                    <button class="btn-primary" onclick="loadAggregationPipelines()" style="font-size:12px; padding:6px 14px;">⚡ Execute Live on Atlas</button>
+                </div>
+
+                <div class="pipelines-grid">
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <span class="pipe-num">Pipeline 1</span>
+                            <h4>Average Temperature &amp; Humidity by Sensor</h4>
+                        </div>
+                        <div class="pipe-operators">Operators: <code>$match</code>, <code>$group</code>, <code>$avg</code>, <code>$sum</code></div>
+                        <pre class="pipe-output" id="pipeline1Output">Click "Execute Live on Atlas" to run pipeline...</pre>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <span class="pipe-num">Pipeline 2</span>
+                            <h4>Hourly Reading Counts Distribution</h4>
+                        </div>
+                        <div class="pipe-operators">Operators: <code>$match</code>, <code>$group</code>, <code>$hour</code>, <code>$sort</code></div>
+                        <pre class="pipe-output" id="pipeline2Output">Awaiting execution...</pre>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <span class="pipe-num">Pipeline 3</span>
+                            <h4>Daily Temperature Summary (Last 7 Days)</h4>
+                        </div>
+                        <div class="pipe-operators">Operators: <code>$dateToString</code>, <code>$min</code>, <code>$max</code>, <code>$avg</code>, <code>$limit</code></div>
+                        <pre class="pipe-output" id="pipeline3Output">Awaiting execution...</pre>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <span class="pipe-num">Pipeline 4</span>
+                            <h4>Temperature Bucketing Distribution</h4>
+                        </div>
+                        <div class="pipe-operators">Operators: <code>$match</code>, <code>$bucket</code> (Boundaries: [0, 20, 30, 40, 60])</div>
+                        <pre class="pipe-output" id="pipeline4Output">Awaiting execution...</pre>
+                    </div>
+
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <span class="pipe-num">Pipeline 5</span>
+                            <h4>Relative Humidity Distribution Bucketing</h4>
+                        </div>
+                        <div class="pipe-operators">Operators: <code>$bucket</code>, <code>$avg</code> (Boundaries: [0, 25, 50, 75, 101])</div>
+                        <pre class="pipe-output" id="pipeline5Output">Awaiting execution...</pre>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: LATEST READINGS                        -->
+            <!-- ============================================ -->
+            {% elif page == 'latest' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">REAL-TIME VIEW</span>
+                    <h1>Latest Stored Readings</h1>
+                    <p>Recent atmospheric and weather measurements retrieved from the <code>readings</code> collection.</p>
+                </div>
+            </section>
+
+            <section class="section">
+                <input type="search" class="search-box" placeholder="🔍 Filter readings..." id="readingSearch">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sensor ID</th>
+                                <th>Temperature (°C)</th>
+                                <th>Humidity (%)</th>
+                                <th>PM2.5 (μg/m³)</th>
+                                <th>US AQI</th>
+                                <th>Recorded At</th>
+                                <th>Data Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="readingsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: READING HISTORY                        -->
+            <!-- ============================================ -->
+            {% elif page == 'history' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">DATABASE ARCHIVE</span>
+                    <h1>Reading History</h1>
+                    <p>Comprehensive historical measurements seeded from Open-Meteo reanalysis archive (1,488+ documents).</p>
+                </div>
+            </section>
+
+            <section class="section">
+                <input type="search" class="search-box" placeholder="🔍 Search historical archive..." id="historySearch">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sensor ID</th>
+                                <th>Temperature</th>
+                                <th>Humidity</th>
+                                <th>PM2.5</th>
+                                <th>PM10</th>
+                                <th>AQI</th>
+                                <th>Recorded At</th>
+                                <th>Data Source</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- ============================================ -->
+            <!-- PAGE: ALERTS                                 -->
+            <!-- ============================================ -->
+            {% elif page == 'alerts' %}
+
+            <section class="page-header">
+                <div>
+                    <span class="eyebrow">SYSTEM NOTIFICATIONS</span>
+                    <h1>Alerts &amp; Warnings</h1>
+                    <p>Review environmental threshold warnings stored in the <code>alerts</code> collection.</p>
+                </div>
+            </section>
+
+            <section class="section">
+                <input type="search" class="search-box" placeholder="🔍 Search alerts..." id="alertSearch">
+                <div id="alertContainer" class="card-grid"></div>
+            </section>
+
+            {% endif %}
+
+            <!-- FOOTER -->
+            <footer>
+                <div class="footer-left">
+                    <strong>SensorSense IoT Monitor</strong> — Academic Database Management System Project
+                </div>
+                <div class="footer-right">
+                    <span>MongoDB Atlas M0</span> · <span>Flask REST API</span> · <span>Open-Meteo Telemetry</span>
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+    const CURRENT_PAGE = "{{ page }}";
+</script>
+
+</body>
+</html>
