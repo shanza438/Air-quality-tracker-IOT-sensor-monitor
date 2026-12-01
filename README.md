@@ -417,7 +417,7 @@ The project demonstrates practical experience in:
 
 *Built with Python, Flask, Streamlit, and MongoDB Atlas.*
 
-## Author
+## 
 
 **Developed by:** Shanza  
 **GitHub:** [@shanza438](https://github.com/shanza438)  
