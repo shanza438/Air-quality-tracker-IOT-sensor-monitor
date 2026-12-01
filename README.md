@@ -1,214 +1,426 @@
-# IoT Sensor Monitor — Environmental & Air-Quality Monitoring Platform
+# 🌦️ IoT Sensor Monitor — Environmental & Air-Quality Monitoring Platform
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
-[![Database](https://img.shields.io/badge/Database-MongoDB%20Atlas-green.svg)](https://www.mongodb.com/atlas)
-[![Framework](https://img.shields.io/badge/Framework-Flask%20%7C%20Streamlit-orange.svg)](https://flask.palletsprojects.com/)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![Flask](https://img.shields.io/badge/Backend-Flask-black)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB%20Atlas-green)
+![Streamlit](https://img.shields.io/badge/Interface-Streamlit-red)
 
-A database-driven Advanced Database Management System (ADBMS) application demonstrating MongoDB schema modeling, indexing performance (`explain()`), full RESTful CRUD operations, 5 aggregation pipelines, and advanced database features (Geospatial indexing & Time-Series collections).
+A database-driven environmental monitoring application developed using **Python, Flask, Streamlit, and MongoDB Atlas**.
 
----
+The project monitors weather and air-quality indicators for Hyderabad, Sindh, Pakistan. It integrates historical weather archive records and hourly API-based meteorological data, stores them in MongoDB, and provides interactive dashboards and analytical operations.
 
-## 📌 Project Overview & Objectives
+**Project dashboard branding:** SensorSense
 
-* **Database Engine:** MongoDB Atlas (M0 Free Tier Cluster) with **1,500+ documents** across 5 core collections + 1 time-series collection.
-* **Backend:** Python / Flask with modular Blueprints (`crud_routes.py`) and direct MongoDB aggregation pipelines.
-* **Frontend:** Responsive dashboard with live atmospheric telemetry, CRUD sensor management interface, and analytical trend charts.
-* **Telemetry Data Source:** Real-world meteorological reanalysis archive (1,488+ documents) and hourly observation API telemetry from Open-Meteo for Hyderabad, Sindh, Pakistan.
+> **Data Provenance:** This project uses Open-Meteo historical archive data and hourly weather and air-quality API data. Physical IoT sensor hardware is not used. The application demonstrates IoT-style environmental monitoring, database management, and analytics using API-based telemetry.
 
-> **Data Provenance & Academic Notice:** Physical IoT sensor hardware is not utilized. Atmospheric measurements reflect validated meteorological reanalysis models and station API feeds for database benchmarking and analytical queries.
+## 📌 Project Objectives
 
----
+- Develop an environmental monitoring web application.
+- Integrate external weather and air-quality data sources.
+- Store and manage environmental records using MongoDB Atlas.
+- Implement CRUD operations for sensor management.
+- Analyze environmental readings through MongoDB aggregation pipelines.
+- Demonstrate database indexing and query optimization using `explain()`.
+- Implement advanced MongoDB features, including geospatial queries and time-series collections.
 
-## 🗄️ Database Architecture & Collections
+## ✨ Main Features
 
-The database `IoTSensorMonitor` contains the following collections:
+### 1. Environmental Monitoring Dashboard
+- Weather monitoring for Hyderabad.
+- Temperature and humidity measurements.
+- Air-quality indicators including PM2.5, PM10, and AQI.
+- Environmental summaries and monitoring statistics.
 
-1. **`sensors`** — Device identifiers, metadata, hardware types, operational status (`active`/`inactive`), and location references.
-2. **`readings`** — Time-stamped telemetry documents storing temperature (°C), relative humidity (%), PM2.5, PM10, and US AQI.
-3. **`locations`** — Geographic monitoring sites with GeoJSON `Point` coordinates indexed with a `2dsphere` index.
-4. **`alerts`** — Environmental thresholds and critical system warning notifications.
-5. **`maintenance_logs`** — Operational logs and inspection reports for registered devices.
-6. **`sensor_readings_ts`** *(Bonus Advanced Feature)* — Dedicated MongoDB Time-Series collection configured with `timeField: "recorded_at"` and `metaField: "sensor_id"`.
+### 2. Interactive Web Application
+- Flask-based web dashboard.
+- Streamlit-based interactive interface.
+- Responsive frontend using HTML, CSS, and JavaScript.
+- Separate dashboard sections for weather, analytics, sensors, readings, history, and alerts.
 
----
+### 3. Sensor Management
+- Create new sensor records.
+- Retrieve sensor information.
+- Update sensor details and operational status.
+- Delete sensor records.
+- Validate sensor data through backend routes.
 
-## 📊 Database Schema Design (Mermaid Diagram)
+### 4. MongoDB Analytics
+- Five aggregation pipelines.
+- Temperature and humidity analysis.
+- Hourly reading distribution.
+- Daily temperature summaries.
+- Temperature and humidity bucketing.
 
-```mermaid
-erDiagram
-    locations ||--o{ sensors : "installed_at (location_id)"
-    sensors ||--o{ readings : "generates (sensor_id)"
-    sensors ||--o{ alerts : "triggers (sensor_id)"
-    sensors ||--o{ maintenance_logs : "records (sensor_id)"
+### 5. Advanced Database Features
+- Geospatial indexing using `2dsphere`.
+- Location-based queries using `$near`.
+- MongoDB Time-Series collection.
+- Compound indexing.
+- Query execution analysis using `explain()`.
 
-    locations {
-        ObjectId _id PK
-        string location_name
-        string city
-        string country
-        GeoJSON coordinates "2dsphere indexed"
-    }
+## 🛠️ Technology Stack
 
-    sensors {
-        ObjectId _id PK
-        string sensor_id UK "Unique Identifier"
-        string sensor_name
-        string sensor_type
-        string status "active | inactive"
-        ObjectId location_id FK
-        date installed_at
-    }
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Database | MongoDB Atlas |
+| Database Driver | PyMongo |
+| Frontend | HTML, CSS, JavaScript |
+| Interactive Interface | Streamlit |
+| Data Processing | Pandas, NumPy |
+| Visualization | Plotly |
+| Data Source | Open-Meteo APIs |
+| Geospatial Visualization | Folium, PyDeck |
+| Version Control | Git and GitHub |
 
-    readings {
-        ObjectId _id PK
-        string sensor_id FK
-        ObjectId location_id FK
-        float temperature_c
-        float humidity_percent
-        float pm25
-        float pm10
-        int aqi
-        date recorded_at "Compound Indexed with sensor_id"
-        string data_source
-    }
+## 🏗️ System Architecture
 
-    alerts {
-        ObjectId _id PK
-        string sensor_id FK
-        string alert_type
-        string severity "high | medium | low"
-        string message
-        date created_at
-        string status "open | resolved"
-    }
-
-    maintenance_logs {
-        ObjectId _id PK
-        string sensor_id FK
-        string maintenance_type
-        string performed_by
-        string result
-        date maintenance_date
-    }
+```text
+       Open-Meteo APIs
+              |
+       +------+------+
+       |             |
+ Historical       Hourly API
+ Weather Data     Data
+       |             |
+       +------+------+
+              |
+       Data Processing
+              |
+              v
+        MongoDB Atlas
+              |
+       +------+------+
+       |             |
+       v             v
+   Flask Backend   Streamlit
+       |
+       v
+   REST API Routes
+       |
+       v
+   HTML / CSS / JS
+       |
+       v
+  SensorSense Dashboard
 ```
 
-### Data Modeling Justification: Referencing vs. Embedding
+## 🗄️ MongoDB Database Design
 
-* **Why Referencing was selected for `readings`:**
-  In environmental IoT monitoring, sensors record telemetry indefinitely (hundreds of thousands of records over time). MongoDB enforces a strict **16MB BSON document size limit**. Embedding readings directly inside the `sensors` document would quickly exceed this threshold, lead to continuous in-memory document reallocation, and degrade write performance.
-* **Referencing Strategy:** `readings` reference `sensor_id` and `location_id`. This decouples historical scale from sensor metadata while compound indexing `{ sensor_id: 1, recorded_at: -1 }` guarantees rapid query execution.
+**Database Name:** `IoTSensorMonitor`
 
----
+The database uses five core collections and an additional time-series collection.
 
-## ⚡ Indexing & `explain()` Performance Comparison
+| Collection | Purpose |
+|---|---|
+| `sensors` | Sensor identifiers, metadata, status, and location references |
+| `readings` | Environmental readings, including temperature, humidity, PM2.5, PM10, and AQI |
+| `locations` | Geographic monitoring locations and GeoJSON coordinates |
+| `alerts` | Environmental alerts, severity, messages, and status |
+| `maintenance_logs` | Sensor maintenance and inspection records |
+| `sensor_readings_ts` | Dedicated MongoDB Time-Series collection |
 
-A compound index was implemented on the `readings` collection:
+### Database Relationships
+
+```text
+locations
+    |
+    v
+ sensors
+    |
+    +------> readings
+    |
+    +------> alerts
+    |
+    +------> maintenance_logs
+```
+
+### Embedding vs. Referencing
+
+The project demonstrates document-oriented data modeling and the use of references between collections.
+
+Referencing is particularly suitable for readings because a sensor may generate many historical records. Keeping readings separate avoids unnecessary document growth and supports independent querying and indexing.
+
+## 📊 MongoDB Aggregation Pipelines
+
+Five aggregation pipelines are implemented and exposed through the application.
+
+| No. | Pipeline | MongoDB Operators |
+|---|---|---|
+| 1 | Average temperature and humidity by sensor | `$match`, `$group`, `$avg`, `$sum` |
+| 2 | Hourly reading distribution | `$group`, `$hour`, `$sort` |
+| 3 | Daily temperature summary | `$match`, `$group`, `$dateToString`, `$min`, `$max`, `$avg` |
+| 4 | Temperature range bucketing | `$bucket` |
+| 5 | Humidity distribution bucketing | `$bucket`, `$avg` |
+
+**Aggregation endpoint:**
+
+`GET /api/aggregations/run`
+
+## ⚡ Database Indexing & Performance
+
+The project demonstrates MongoDB query optimization using indexes and `explain()`.
+
+A compound index is implemented on the readings collection:
+
 ```javascript
-db.readings.createIndex({ sensor_id: 1, recorded_at: -1 })
+db.readings.createIndex({
+    sensor_id: 1,
+    recorded_at: -1
+})
 ```
 
-### Execution Statistics (`explain("executionStats")`)
+The project compares:
 
-Query: Filter by `sensor_id = "SENSOR-WEATHER-HYD-001"`, sort by `recorded_at: -1`, `limit: 1`.
+- Collection Scan (`COLLSCAN`)
+- Index Scan (`IXSCAN`)
+- Documents examined
+- Index keys examined
+- Query execution plans
 
-| Metric | Without Index (`COLLSCAN`) | With Compound Index (`IXSCAN`) | Improvement Factor |
-| :--- | :---: | :---: | :---: |
-| **Winning Stage** | `COLLSCAN + SORT` | `IXSCAN + FETCH` | Index scan utilized |
-| **Documents Examined** | **1,538 docs** | **1 doc** | **1,538x data reduction** |
-| **Keys Examined** | 0 | 1 | Direct B-Tree lookup |
-| **In-Memory Sort** | Yes (blocking sort) | None (pre-sorted index) | Zero CPU sort overhead |
-| **Execution Result** | `COLLSCAN` scanned entire collection | Fast B-tree pointer traversal | Optimal |
+Detailed results and comparisons are available in:
 
----
+`INDEX_PERFORMANCE.md`
 
-## 🔬 MongoDB Aggregation Pipelines (5 Implemented)
+## 🌍 Advanced MongoDB Features
 
-All aggregation pipelines are executed directly within the MongoDB Atlas database engine via `/api/aggregations/run` and `/api/analytics`:
+### Geospatial Queries
 
-| # | Pipeline Objective | Operators Used | Description |
-|---|---|---|---|
-| **1** | **Sensor Averages** | `$match`, `$group`, `$avg`, `$sum` | Computes mean temperature and humidity per sensor across all historical documents. |
-| **2** | **Hourly Distribution** | `$match`, `$group`, `$hour`, `$sort` | Extracts the hour of day from `recorded_at` and counts readings to analyze diurnal telemetry volume. |
-| **3** | **Daily Summary** | `$match`, `$group`, `$dateToString`, `$min`, `$max`, `$avg`, `$limit` | Groups readings by date string (`%Y-%m-%d`) calculating daily min, max, and avg temperatures. |
-| **4** | **Temperature Bucketing** | `$match`, `$bucket` | Categorizes ambient temperature into ranges: `[0, 20)`, `[20, 30)`, `[30, 40)`, `[40, 60)`. |
-| **5** | **Humidity Bucketing** | `$match`, `$bucket`, `$avg` | Groups relative humidity into statistical quartiles: `[0, 25)`, `[25, 50)`, `[50, 75)`, `[75, 101)`. |
+- GeoJSON Point coordinates.
+- `2dsphere` index on location coordinates.
+- Nearby location queries using `$near`.
+- Distance-based location filtering.
 
----
+**Endpoint:**
 
-## 🚀 Advanced MongoDB Features
+`GET /api/locations/nearby`
 
-### 1. Geospatial `2dsphere` Indexing & `$near` Queries
-* **Index:** `coordinates_2dsphere` on `locations.coordinates`.
-* **Format:** GeoJSON `Point` (`[longitude, latitude]`).
-* **Endpoint:** `GET /api/locations/nearby?lon=68.3578&lat=25.3960&max_distance=50000`
-* **Query Execution Plan:** `GEO_NEAR_2DSPHERE` stage returning monitoring stations sorted in ascending order of geographic distance.
+Example:
 
-### 2. Native Time-Series Collection
-* **Collection:** `sensor_readings_ts`
-* **Configuration:** `timeField: "recorded_at"`, `metaField: "sensor_id"`, `granularity: "hours"`
-* **Benefit:** Reduces storage footprint and optimizes sequential time-series range scans.
+```text
+/api/locations/nearby?lon=68.3578&lat=25.3960&max_distance=50000
+```
 
----
+### Time-Series Collection
 
-## 🛠️ Full REST API Specification
+The project also demonstrates a dedicated MongoDB Time-Series collection:
 
-| Method | Endpoint | Description | Status Code |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/api/health` | MongoDB Atlas ping & connection status | `200` |
-| `GET` | `/api/counts` | Counts for sensors, readings, alerts | `200` |
-| `GET` | `/api/sensors` | List all registered sensors | `200` |
-| `POST` | `/api/sensors` | **CREATE:** Register new sensor document | `201` |
-| `GET` | `/api/sensors/<id>` | **READ:** Fetch single sensor details | `200` |
-| `PUT` | `/api/sensors/<id>` | **UPDATE:** Modify sensor name, type, or status | `200` |
-| `DELETE` | `/api/sensors/<id>` | **DELETE:** Remove sensor from database | `200` |
-| `GET` | `/api/readings` | Retrieve latest 100 telemetry records | `200` |
-| `GET` | `/api/analytics` | MongoDB `$facet` aggregation analytics | `200` |
-| `GET` | `/api/aggregations/run` | Execute and return all 5 rubric aggregation pipelines | `200` |
-| `GET` | `/api/locations/nearby` | Geospatial `$near` location query | `200` |
+` sensor_readings_ts `
 
----
+Configuration:
+- Time field: `recorded_at`
+- Metadata field: `sensor_id`
+- Granularity: `hours`
 
-## 💻 Local Setup & Execution
+## 🔌 REST API Endpoints
 
-### 1. Clone & Setup Environment
+| Method | Endpoint | Function |
+|---|---|---|
+| GET | `/api/health` | Check MongoDB connection |
+| GET | `/api/counts` | Retrieve database counts |
+| GET | `/api/sensors` | Retrieve sensor records |
+| POST | `/api/sensors` | Create a sensor |
+| GET | `/api/sensors/<sensor_id>` | Retrieve one sensor |
+| PUT | `/api/sensors/<sensor_id>` | Update a sensor |
+| DELETE | `/api/sensors/<sensor_id>` | Delete a sensor |
+| GET | `/api/readings` | Retrieve latest readings |
+| GET | `/api/alerts` | Retrieve alerts |
+| GET | `/api/analytics` | Retrieve analytical summaries |
+| GET | `/api/aggregations/run` | Execute five aggregation pipelines |
+| GET | `/api/locations/nearby` | Find nearby locations |
+
+## 📁 Project Structure
+
+```text
+IoT-Sensor-Monitor/
+│
+├── .devcontainer/
+├── .streamlit/
+│
+├── docs/
+│   ├── docs/
+│   │   ├── aggregation_results.md
+│   │   └── geospatial_feature.md
+│   ├── INDEX_PERFORMANCE.md
+│   └── schema_design.md
+│
+├── static/
+│   ├── script.js
+│   └── style.css
+│
+├── templates/
+│   └── index.html
+│
+├── app.py
+├── crud_routes.py
+├── streamlit_app.py
+│
+├── import_hyderabad_data.py
+├── import_weather_data.py
+│
+├── aggregation_tests.py
+├── test_aggregation_pipeline.py
+├── test_five_pipelines_live.py
+├── test_geospatial.py
+│
+├── final_audit.py
+├── master_audit.py
+├── project_audit.py
+│
+├── INDEX_PERFORMANCE.md
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the Repository
+
 ```bash
-git clone https://github.com/maryamakram-prog/IoT-Sensor-Monitor.git
-cd IoT-Sensor-Monitor
+git clone https://github.com/shanza438/Air-quality-tracker-IOT-sensor-monitor.git
+```
 
+### 2. Navigate to the Project
+
+```bash
+cd Air-quality-tracker-IOT-sensor-monitor
+```
+
+### 3. Create a Virtual Environment
+
+```bash
 python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# Linux / macOS
-source .venv/bin/activate
+```
 
+Activate on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 4. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env` and configure your MongoDB Atlas connection string:
-```text
-MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/?retryWrites=true&w=majority
+### 5. Configure Environment Variables
+
+Create a `.env` file using `.env.example` as a reference.
+
+```env
+MONGO_URI=your_mongodb_atlas_connection_string
 MONGO_DB=IoTSensorMonitor
 ```
 
-### 3. Run Application
-* **Flask Web Dashboard:**
-  ```bash
-  python app.py
-  ```
-  Visit: `http://127.0.0.1:5000`
+Do not commit `.env` or expose database credentials.
 
-* **Streamlit Interactive UI:**
-  ```bash
-  streamlit run streamlit_app.py
-  ```
-  Visit: `http://localhost:8501`
+### 6. Run the Flask Application
+
+```bash
+python app.py
+```
+
+Open:
+
+`http://127.0.0.1:5000`
+
+### 7. Run the Streamlit Application
+
+Alternatively, launch the Streamlit interface:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Open:
+
+`http://localhost:8501`
+
+Both interfaces use the configured MongoDB database.
+
+## 🧪 Testing & Verification
+
+The repository includes scripts for checking:
+
+- Application API endpoints.
+- Sensor CRUD operations.
+- MongoDB aggregation pipelines.
+- Geospatial queries.
+- Database indexes and execution plans.
+- Time-Series collection operations.
+- Project and database audit checks.
+
+Run individual tests from the project directory, for example:
+
+```bash
+python aggregation_tests.py
+python test_geospatial.py
+```
+
+Some database tests require a working MongoDB Atlas connection and configured environment variables.
+
+## 📚 Documentation
+
+Additional technical documentation is available in the repository:
+
+- `docs/schema_design.md` — MongoDB schema design.
+- `INDEX_PERFORMANCE.md` — Index performance and `explain()` results.
+- `docs/docs/aggregation_results.md` — Aggregation results.
+- `docs/docs/geospatial_feature.md` — Geospatial implementation.
+
+## 👩‍💻 Development
+
+**Primary Developer: Shanza**
+
+I carried out the majority of the project's implementation and development work, with substantial involvement in application development, frontend and backend functionality, MongoDB integration, data processing, and system workflows.
+
+The project demonstrates practical experience in:
+
+- Full-stack Python application development.
+- Flask and Streamlit application development.
+- REST API implementation.
+- MongoDB schema design and database operations.
+- External API integration.
+- Data analytics and aggregation pipelines.
+- Database indexing and query optimization.
+- Geospatial and Time-Series database features.
+- Application testing and debugging.
+
+## 🎯 Learning Outcomes
+
+- Practical understanding of MongoDB document databases.
+- Designing collections and managing document relationships.
+- Building RESTful CRUD functionality.
+- Implementing aggregation pipelines.
+- Evaluating query execution plans.
+- Working with external environmental data APIs.
+- Connecting database operations with interactive web interfaces.
+
+## 🚀 Future Enhancements
+
+- Integration with physical IoT sensor hardware.
+- Additional environmental data sources.
+- Advanced forecasting and predictive analytics.
+- Automated environmental alert notifications.
+- Expanded monitoring locations.
+- Cloud deployment and scalability improvements.
+
+## 📌 Repository
+
+**GitHub:** [Air-quality-tracker-IOT-sensor-monitor](https://github.com/shanza438/Air-quality-tracker-IOT-sensor-monitor)
 
 ---
 
-## 🎓 Viva & Evaluation Quick Reference
+*Built with Python, Flask, Streamlit, and MongoDB Atlas.*
 
-* **Why referencing over embedding?** Avoids 16MB document limit and document growth penalty as sensor readings increase indefinitely.
-* **How was `explain()` tested?** Executed on `readings` query with and without `{ sensor_id: 1, recorded_at: -1 }`. Resulted in `COLLSCAN` (1,538 docs examined) vs `IXSCAN` (1 doc examined).
-* **Which advanced feature is present?** Both `2dsphere` geospatial proximity indexing (`$near`) on `locations` and native MongoDB Time-Series collections (`sensor_readings_ts`).
-* **Where are aggregations executed?** Directly in MongoDB Atlas via pipelines using `$match`, `$group`, `$avg`, `$hour`, `$dateToString`, and `$bucket`.
+## Author
+
+**Developed by:** Shanza  
+**GitHub:** [@shanza438](https://github.com/shanza438)  
+**Project Type:** Full-Stack Environmental Monitoring & Database Analytics
+
+
